@@ -1,0 +1,22 @@
+# Local application data and personal backups
+/backup/
+/dist/
+/artifacts/
+/publish-staging/
+/EverythingPro-Glass.zip
+**/error.log
+**/check-result.txt
+/tests/*-result.txt
+/tests/icon-preview.png
+# Only the SDK runtime and its license are needed to build
+/lib/*
+!/lib/sdk/
+/lib/sdk/*
+!/lib/sdk/dll/
+/lib/sdk/dll/*
+!/lib/sdk/dll/Everything64.dll
+!/lib/sdk/LICENSE.txt
+/design/
+*.user
+*.suo
+.vs/
