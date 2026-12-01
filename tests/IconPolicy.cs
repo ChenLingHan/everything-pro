@@ -34,7 +34,8 @@ public static class IconPolicy {
    var app=Icon(Path.Combine(root,"icon-fixtures","app.lnk"),false);
    Expect(pdf!=null&&app!=null&&Pixels(pdf)!=Pixels(app),"Two real shortcuts retain different target icons");
    Expect(Object.ReferenceEquals(Icon(Path.Combine(root,"icon-fixtures","report.pdf.lnk"),false),pdf),"Shortcut cache is keyed by full path");
-   Expect(Icon("folder",true)!=null,"Folders retain a visible icon");
+   var folder=Icon("folder",true) as BitmapSource;
+   Expect(folder!=null&&folder.PixelWidth>=48&&folder.PixelHeight>=48,"Native folder icon has enough pixels for 200 percent display scaling");
    string[] names={"file.ts","file.js","file.py","file.cs","file.json","Dockerfile","file.md","file.log","file.png","file.zip","file.mp3","file.mp4","file.pdf","file.docx","file.xyz","file.unknown","report.pdf.lnk"};
    var visual=new DrawingVisual();using(var dc=visual.RenderOpen()){
     dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(245,245,245)),null,new Rect(0,0,680,140));

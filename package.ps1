@@ -1,7 +1,7 @@
 param([string]$Destination = 'artifacts\EverythingPro-Glass.zip')
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
-$files = @('EverythingPro.exe','Everything64.dll','SearchWindow.xaml','Everything-SDK-LICENSE.txt')
+$files = @('EverythingPro.exe','EverythingPro.exe.config','Everything64.dll','SearchWindow.xaml','Everything-SDK-LICENSE.txt')
 foreach ($file in $files) {
     if (-not (Test-Path -LiteralPath (Join-Path $projectRoot ('dist\' + $file)))) { throw ('Build first: missing ' + $file) }
 }

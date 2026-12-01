@@ -78,10 +78,12 @@ public sealed class Program {
   search.TextChanged+=(s,e)=>SearchChanged();
   window.PreviewKeyDown+=KeyDown;
   results.SelectionChanged+=(s,e)=>UpdateDetails();
+  window.CommandBindings.Add(new CommandBinding((ICommand)window.Resources["RowOpenCommand"],(s,e)=>{Execute(e.Parameter as Result,false);e.Handled=true;},(s,e)=>{e.CanExecute=e.Parameter is Result;e.Handled=true;}));
+  window.CommandBindings.Add(new CommandBinding((ICommand)window.Resources["RowRevealCommand"],(s,e)=>{Execute(e.Parameter as Result,true);e.Handled=true;},(s,e)=>{e.CanExecute=e.Parameter is Result;e.Handled=true;}));
   // Pointer selection must not scroll the focused row away from the click.
   // Keyboard navigation keeps the explicit ScrollIntoView call below.
   results.AddHandler(FrameworkElement.RequestBringIntoViewEvent,new RequestBringIntoViewEventHandler((s,e)=>{if(Mouse.LeftButton==MouseButtonState.Pressed)e.Handled=true;}));
-  results.MouseDoubleClick+=(s,e)=>{if(!(e.OriginalSource is Button)&&ItemsControl.ContainerFromElement(results,e.OriginalSource as DependencyObject) is ListBoxItem)Execute(results.SelectedItem as Result,false);};
+  results.MouseDoubleClick+=(s,e)=>{if(!FromButton(e.OriginalSource as DependencyObject)&&ItemsControl.ContainerFromElement(results,e.OriginalSource as DependencyObject) is ListBoxItem)Execute(results.SelectedItem as Result,false);};
   results.PreviewMouseRightButtonDown+=(s,e)=>{
    var item=ItemsControl.ContainerFromElement(results,e.OriginalSource as DependencyObject) as ListBoxItem;
    if(item==null)return;results.SelectedItem=item.DataContext;ShowActions(item);e.Handled=true;
@@ -94,6 +96,7 @@ public sealed class Program {
   window.Deactivated+=(s,e)=>KeepOnTop();
   window.Closing+=(s,e)=>{if(!quitting){e.Cancel=true;window.Hide();}};
   window.SizeChanged+=(s,e)=>window.Dispatcher.BeginInvoke(new Action(ApplyShape),DispatcherPriority.Loaded);
+  window.DpiChanged+=(s,e)=>window.Dispatcher.BeginInvoke(new Action(()=>{Layout(false);ApplyShape();}),DispatcherPriority.Loaded);
   
   window.SourceInitialized+=(s,e)=>{
    handle=new WindowInteropHelper(window).Handle;source=HwndSource.FromHwnd(handle);source.AddHook(WindowMessage);ConfigureFloatingWindow();ApplyGlass();
@@ -106,7 +109,7 @@ public sealed class Program {
   if(background){window.Hide();window.Opacity=1;}else{window.Dispatcher.BeginInvoke(new Action(Show));}
  }
  void SearchChanged(){
-  generation++;debounce.Stop();Get<TextBlock>("Placeholder").Visibility=search.Text.Length==0?Visibility.Visible:Visibility.Collapsed;
+  generation++;debounce.Stop();Get<FrameworkElement>("Placeholder").Visibility=search.Text.Length==0?Visibility.Visible:Visibility.Collapsed;
   results.SelectedIndex=-1;UpdateDetails();
   if(search.Text.Trim().Length==0){filter="";PaintFilters();pending=null;results.ItemsSource=null;SetText("Count","");UpdateDetails();Layout(false);return;}
   if(results.Items.Count==0)Empty("正在搜索…",null);
@@ -209,6 +212,9 @@ public sealed class Program {
   catch(Exception e){var menu=new ContextMenu();menu.Items.Add(new MenuItem{Header="无法打开文件",IsEnabled=false});menu.Items.Add(new MenuItem{Header=e.Message,IsEnabled=false});menu.PlacementTarget=Get<Button>("OpenButton");menu.IsOpen=true;}
  }
  void UpdateDetails(){bool selected=results.SelectedItem!=null;Get<Button>("OpenButton").IsEnabled=Get<Button>("RevealButton").IsEnabled=selected;}
+ static bool FromButton(DependencyObject element){
+  while(element!=null){if(element is Button)return true;var content=element as FrameworkContentElement;element=content!=null?content.Parent:VisualTreeHelper.GetParent(element);}return false;
+ }
  bool SetHotkey(string value,bool save){
   uint modifier,key;switch(value){case "Alt+Space":modifier=1;key=32;break;case "Ctrl+Shift+S":modifier=6;key=0x53;break;case "Ctrl+Alt+E":modifier=3;key=0x45;break;default:return false;}
   UnregisterHotKey(handle,HotkeyId);if(!RegisterHotKey(handle,HotkeyId,modifier|0x4000,key))return false;

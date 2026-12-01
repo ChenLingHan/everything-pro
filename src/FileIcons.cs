@@ -17,14 +17,39 @@ static class ShellIcons {
  [DllImport("user32.dll")]static extern bool DestroyIcon(IntPtr icon);
  [DllImport("ole32.dll")]static extern int CoInitializeEx(IntPtr reserved,uint mode);
  [DllImport("ole32.dll")]static extern void CoUninitialize();
+ [DllImport("shell32.dll")]static extern int SHGetImageList(int size,ref Guid iid,out IImageList images);
+ [ComImport,Guid("46EB5926-582E-4017-9FDF-E8998DAA0950"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+ interface IImageList {
+  [PreserveSig]int Add(IntPtr image,IntPtr mask,out int index);
+  [PreserveSig]int ReplaceIcon(int index,IntPtr icon,out int replaced);
+  [PreserveSig]int SetOverlayImage(int image,int overlay);
+  [PreserveSig]int Replace(int index,IntPtr image,IntPtr mask);
+  [PreserveSig]int AddMasked(IntPtr image,uint mask,out int index);
+  [PreserveSig]int Draw(IntPtr parameters);
+  [PreserveSig]int Remove(int index);
+  [PreserveSig]int GetIcon(int index,uint flags,out IntPtr icon);
+ }
+ static BitmapSource HighResolutionIcon(int index,bool shortcut){
+  IImageList images=null;IntPtr icon=IntPtr.Zero;
+  try{
+   Guid iid=typeof(IImageList).GUID;
+   // 48px Shell assets cover the 22x24 DIP row icon at 150% and 200% scaling.
+   if(SHGetImageList(2,ref iid,out images)<0||images==null)return null;
+   uint overlay=shortcut?(uint)((index>>24)&0xff):0;
+   if(images.GetIcon(index&0xffffff,1u|(overlay<<8),out icon)<0||icon==IntPtr.Zero)return null;
+   var bitmap=Imaging.CreateBitmapSourceFromHIcon(icon,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());bitmap.Freeze();return bitmap;
+  }catch(COMException){return null;}
+  finally{if(icon!=IntPtr.Zero)DestroyIcon(icon);if(images!=null)Marshal.ReleaseComObject(images);}
+ }
  static readonly object Gate=new object();
  static readonly Dictionary<string,ImageSource> Cache=new Dictionary<string,ImageSource>(StringComparer.OrdinalIgnoreCase);
  static int? genericIndex,linkIndex;
  static BitmapSource Read(string path,bool folder,bool attributes,bool shortcut,out int index){
   int initialized=CoInitializeEx(IntPtr.Zero,0);Info info=new Info();index=0;
   try{
-   SHGetFileInfo(path,folder?16u:128u,out info,(uint)Marshal.SizeOf(typeof(Info)),0x100u|(attributes?0x10u:0u)|(shortcut?0x20u:0u));index=info.index;
+   SHGetFileInfo(path,folder?16u:128u,out info,(uint)Marshal.SizeOf(typeof(Info)),0x100u|(attributes?0x10u:0u)|(shortcut?0x60u:0u));index=info.index&0xffffff;
    if(info.icon==IntPtr.Zero)return null;
+   var highResolution=HighResolutionIcon(info.index,shortcut);if(highResolution!=null)return highResolution;
    var bitmap=Imaging.CreateBitmapSourceFromHIcon(info.icon,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());bitmap.Freeze();return bitmap;
   }finally{if(info.icon!=IntPtr.Zero)DestroyIcon(info.icon);if(initialized>=0)CoUninitialize();}
  }

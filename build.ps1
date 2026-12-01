@@ -18,8 +18,9 @@ if (-not (Test-Path 'src\app.ico')) {
 }
 Copy-Item -LiteralPath 'lib\sdk\dll\Everything64.dll' -Destination 'dist\Everything64.dll'
 Copy-Item -LiteralPath 'src\SearchWindow.xaml' -Destination 'dist\SearchWindow.xaml'
+Copy-Item -LiteralPath 'src\app.config' -Destination 'dist\EverythingPro.exe.config'
 Copy-Item -LiteralPath 'lib\sdk\LICENSE.txt' -Destination 'dist\Everything-SDK-LICENSE.txt'
 $refs = @('System.dll','System.Core.dll','System.Xaml.dll','System.Drawing.dll','System.Windows.Forms.dll','WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\PresentationFramework.dll') | ForEach-Object { '/r:' + (Join-Path $framework $_) }
-& "$framework\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src\app.ico /out:dist\EverythingPro.exe @refs src\Engine.cs src\FileIcons.cs src\ApplicationShortcuts.cs src\EverythingPro.cs
+& "$framework\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src\app.ico /win32manifest:src\app.manifest /out:dist\EverythingPro.exe @refs src\Engine.cs src\FileIcons.cs src\ApplicationShortcuts.cs src\EverythingPro.cs
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 Write-Output 'Built dist\EverythingPro.exe'

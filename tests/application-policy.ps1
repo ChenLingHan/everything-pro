@@ -26,12 +26,14 @@ foreach ($case in $cases) {
 $framework = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
 $testPath = Join-Path $distPath 'ApplicationPolicyCheck.exe'
 $references = @('System.dll','System.Core.dll','System.Xaml.dll','WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\PresentationFramework.dll') | ForEach-Object { '/r:' + (Join-Path $framework $_) }
-& (Join-Path $framework 'csc.exe') /nologo /target:winexe /platform:x64 ('/out:' + $testPath) ('/r:' + (Join-Path $distPath 'EverythingPro.exe')) @references (Join-Path $PSScriptRoot 'ApplicationPolicy.cs')
+& (Join-Path $framework 'csc.exe') /nologo /target:winexe /platform:x64 ('/win32manifest:' + (Join-Path $projectRoot 'src\app.manifest')) ('/out:' + $testPath) ('/r:' + (Join-Path $distPath 'EverythingPro.exe')) @references (Join-Path $PSScriptRoot 'ApplicationPolicy.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Application policy test build failed' }
 Start-Sleep -Milliseconds 1000
+Copy-Item -LiteralPath (Join-Path $projectRoot 'src\app.config') -Destination ($testPath + '.config')
 $process = Start-Process -FilePath $testPath -WorkingDirectory $distPath -WindowStyle Hidden -PassThru -Wait
 Get-Content -LiteralPath (Join-Path $distPath 'application-policy-result.txt')
 Move-Item -LiteralPath (Join-Path $distPath 'application-policy-result.txt') -Destination (Join-Path $PSScriptRoot 'application-policy-result.txt') -Force
+Remove-Item -LiteralPath ($testPath + '.config')
 Remove-Item -LiteralPath $testPath
 # Only remove the exact files and empty directories created above.
 foreach ($case in $cases) { Remove-Item -LiteralPath (Join-Path $fixturePath $case.Name) }
