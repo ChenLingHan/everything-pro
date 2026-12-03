@@ -2,6 +2,8 @@
 
 面向 Windows 11 的轻量文件搜索面板，使用本机 [Everything](https://www.voidtools.com/) 索引。按 **Alt+Space** 呼出，在屏幕顶部快速查找文件、文件夹与应用。
 
+![Everything Pro 在 Windows 11 桌面顶部悬浮的整体效果](docs/images/desktop-overview.png)
+
 ## 下载与运行
 
 1. 安装并运行 [Everything](https://www.voidtools.com/downloads/)，等待索引就绪。
@@ -9,6 +11,18 @@
 3. 双击 `启动搜索.cmd`，之后可使用 **Alt+Space** 显示或收起面板。
 
 支持 Windows 11 x64，依赖 .NET Framework 4.8 和同一用户会话下运行的 Everything。软件不包含 Everything 主程序；便携包包含 Everything x64 SDK 运行库。建议使用 Everything 的标准安装路径。
+
+## 界面预览
+
+**浅色界面 · 悬停快捷操作**
+
+![浅色搜索界面，悬停文件显示完整路径和两个快捷操作按钮](docs/images/light-quick-actions.png)
+
+**深色主题**
+
+![Everything Pro 深色半透明搜索界面](docs/images/dark-theme.png)
+
+展示图使用真实 WPF 界面与示例文件；桌面背景为效果示意。
 
 ## 功能
 
